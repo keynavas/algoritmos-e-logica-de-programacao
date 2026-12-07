@@ -1,11 +1,9 @@
 # Atividade 3 – Caixa Eletrônico (ATM) – Parte 2
 
-## Integrantes do grupo
-| Nome | RA |
+## Aluno
+| Nome | RGM |
 |------|----|
-| Nome Completo 1 | 000000 |
-| Nome Completo 2 | 000000 |
-| Nome Completo 3 | 000000 |
+| Yuri Navas Moreira | 471063131 |
 
 Repositório: https://github.com/keynavas/algoritmos-e-logica-de-programacao/tree/main/atividade-03-caixa-eletronico-parte-2
 

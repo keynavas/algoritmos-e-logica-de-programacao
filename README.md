@@ -18,4 +18,4 @@ gcc -Wall -o programa *.c
 ```
 
 ## Autor
-Nome Completo – RA 000000
+Yuri Navas Moreira – RGM 471063131

@@ -2,10 +2,8 @@
  * ============================================================
  *  ATIVIDADE 3 - CAIXA ELETRONICO (ATM) - PARTE 2
  * ============================================================
- *  Integrantes do grupo:
- *    - Nome Completo 1 - RA 000000
- *    - Nome Completo 2 - RA 000000
- *    - Nome Completo 3 - RA 000000
+ *  Aluno:
+ *    - Yuri Navas Moreira - RGM 471063131
  *
  *  Continuacao da Atividade 1, agora com:
  *    - menu em laco (do-while + switch/case);

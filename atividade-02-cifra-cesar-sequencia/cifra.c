@@ -2,10 +2,8 @@
  * ============================================================
  *  CIFRA EM DUAS CAMADAS: César + Sequência Numérica
  * ============================================================
- *  Integrantes do grupo:
- *    - Nome Completo 1 - RA 000000
- *    - Nome Completo 2 - RA 000000
- *    - Nome Completo 3 - RA 000000
+ *  Aluno:
+ *    - Yuri Navas Moreira - RGM 471063131
  *
  *  Camada 1 (César):     c1[i] = (p[i] + SHIFT) mod 26
  *  Camada 2 (Sequência): c[i]  = (c1[i] + seq[i]) mod 26

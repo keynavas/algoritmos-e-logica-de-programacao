@@ -2,10 +2,8 @@
  * ============================================================
  *  ATIVIDADE 1 - CAIXA ELETRONICO (ATM SIMPLIFICADO)
  * ============================================================
- *  Integrantes do grupo:
- *    - Nome Completo 1 - RA 000000
- *    - Nome Completo 2 - RA 000000
- *    - Nome Completo 3 - RA 000000
+ *  Aluno:
+ *    - Yuri Navas Moreira - RGM 471063131
  *
  *  O programa simula um caixa eletronico com notas de
  *  R$ 100, 50, 20, 10 e 5. Para cada saque ele:
