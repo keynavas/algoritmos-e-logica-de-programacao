@@ -1,0 +1,20 @@
+# Algoritmos e Lógica de Programação
+
+Repositório com as atividades da disciplina de **Algoritmos e Lógica de Programação**, desenvolvidas em linguagem C.
+
+## Atividades
+
+| Nº | Atividade | Pasta |
+|----|-----------|-------|
+| 01 | *(a adicionar)* | — |
+| 02 | Criptografia Simples (Cifra de César + Sequência Numérica) | [atividade-02-cifra-cesar-sequencia](atividade-02-cifra-cesar-sequencia/) |
+
+## Como compilar qualquer atividade
+```bash
+cd nome-da-pasta
+gcc -Wall -o programa *.c
+./programa
+```
+
+## Autor
+Nome Completo – RA 000000
