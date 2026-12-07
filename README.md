@@ -6,7 +6,7 @@ Repositório com as atividades da disciplina de **Algoritmos e Lógica de Progra
 
 | Nº | Atividade | Pasta |
 |----|-----------|-------|
-| 01 | *(a adicionar)* | — |
+| 01 | Caixa Eletrônico (ATM Simplificado) | [atividade-01-caixa-eletronico](atividade-01-caixa-eletronico/) |
 | 02 | Criptografia Simples (Cifra de César + Sequência Numérica) | [atividade-02-cifra-cesar-sequencia](atividade-02-cifra-cesar-sequencia/) |
 
 ## Como compilar qualquer atividade
