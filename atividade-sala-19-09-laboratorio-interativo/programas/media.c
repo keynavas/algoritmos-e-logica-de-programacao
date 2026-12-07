@@ -11,7 +11,8 @@ int main(void) {
     media = (n1 + n2 + n3) / 3;      /* sem parenteses: n1 + n2 + (n3 / 3) */
 
     printf("Media = %.2f\n", media);
-    printf("Situacao: %s\n", (media >= 6.0) ? "Aprovado" : "Reprovado");
+    if (media >= 6.0) printf("Situacao: Aprovado\n");
+    else              printf("Situacao: Reprovado\n");
     printf("Media SEM parenteses (errada): %.2f\n", n1 + n2 + n3 / 3);
     return 0;
 }

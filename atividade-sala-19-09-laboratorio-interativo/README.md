@@ -24,7 +24,9 @@ Variável é um espaço na memória com nome e tipo. O tipo define **que valores
 | `double` | Números reais, ~15 dígitos de precisão | 8 bytes | `%f` no printf, `%lf` no scanf | `double pi = 3.141592653589793;` |
 | `char` | Um caractere, guardado como código numérico (ASCII) | 1 byte | `%c` | `char letra = 'A';` |
 
-**Declarar** é criar a variável (`int idade;`). **Atribuir** é colocar um valor nela (`idade = 20;`). Dá para fazer os dois juntos: `int idade = 20;`.
+Além desses, existem variações do inteiro (`short`, `long`, `long long`, e `unsigned` para só positivos) e o tipo **booleano** `bool`, que exige `#include <stdbool.h>` e guarda `true` ou `false`. Mesmo sem `bool`, o C considera **qualquer valor diferente de zero como verdadeiro** e **zero como falso**.
+
+**Declarar** é criar a variável (`int idade;`). **Atribuir** é colocar um valor nela (`idade = 20;`). Dá para fazer os dois juntos, e isso se chama **inicializar**: `int idade = 20;`. O `=` é atribuição, não igualdade matemática: `x = x + 5;` calcula o lado direito e guarda o resultado em `x`. É boa prática sempre inicializar as variáveis, porque uma variável sem valor contém "lixo de memória".
 
 ### Truncamento: decimal guardado em `int`
 Quando um número com vírgula é guardado num `int`, o C **descarta a parte decimal**. Ele não arredonda.
@@ -54,8 +56,19 @@ A última linha mostra que um `char` é um número por baixo: `'A'` é 65.
 | `%f` | `float` (e `double` no printf) |
 | `%.2f` | Real com **2 casas decimais** |
 | `%c` | `char` |
+| `%s` | Texto (string) |
 | `%%` | Mostra o próprio símbolo `%` |
 | `\n` | Pula linha |
+
+Dois cuidados com o `scanf`:
+- Para ler um `char` depois de outro valor, usa-se um **espaço antes do `%c`** (`scanf(" %c", &categoria);`). O espaço descarta o Enter que ficou pendente no teclado.
+- O `scanf` **devolve quantos valores conseguiu ler**. Se o usuário digitar letras onde se esperava número, o retorno é 0. Com isso dá para fazer uma validação básica:
+```c
+if (scanf("%d", &numero) != 1 || numero <= 0) {
+    printf("Entrada invalida!\n");
+    return 1;
+}
+```
 
 ### Programas de exemplo
 
@@ -112,11 +125,15 @@ Saída real de `tipos.c`:
 7.0 / 2       = 3.50
 (float) 7 / 2 = 3.50
 (float)(7 / 2)= 3.00
+float resultado = 7 / 2 -> 3.0
 ```
+A última linha mostra uma armadilha: **guardar o resultado num `float` não resolve**. A divisão `7 / 2` já foi feita como inteira (deu 3) antes da atribuição, e o `float` só recebe esse 3. O programa compila e o resultado sai errado.
 
 **Casting** é converter um valor para outro tipo, escrevendo o tipo entre parênteses. A posição dele importa:
 - `(float) 7 / 2`: o 7 vira 7.0 **antes** de dividir, então o resultado é 3.5.
 - `(float)(7 / 2)`: a divisão inteira acontece **primeiro** e dá 3, e só depois vira 3.0. O casting chegou tarde.
+
+Isso é a conversão **explícita**. Também existe a **implícita** (automática): quando uma conta mistura tipos, o C promove o tipo "menor" para o "maior" antes de calcular. Em `10 + 3.5`, o 10 vira 10.0 e o resultado é 13.5. O caminho contrário é perigoso: converter para um tipo menor pode truncar o valor (é o mesmo truncamento da seção 1).
 
 O mesmo erro apareceu no programa de temperatura: em `celsius * (9 / 5) + 32`, o `9 / 5` vale **1**, então 25 °C virou 57 °F em vez de 77 °F. Na versão certa, `celsius * 9 / 5`, a conta começa por `celsius * 9`, que é `float`, e a divisão já é real.
 
@@ -130,14 +147,17 @@ O mesmo erro apareceu no programa de temperatura: em `celsius * (9 / 5) + 32`, o
 ### Ordem de precedência (da maior para a menor)
 | Nível | Operadores |
 |-------|-----------|
-| 1 | `( )` parênteses |
-| 2 | `!` (não), casting `(tipo)` |
+| 1 (maior) | `( )` parênteses |
+| 2 | Unários: `++` `--` `!` `-` (sinal) e o casting `(tipo)` |
 | 3 | `*` `/` `%` |
 | 4 | `+` `-` |
 | 5 | `>` `<` `>=` `<=` |
 | 6 | `==` `!=` |
 | 7 | `&&` (e) |
 | 8 | `\|\|` (ou) |
+| 9 (menor) | `=` atribuição |
+
+A atribuição fica por último, por isso em `x = 2 + 3 * 4` a conta inteira é feita antes de guardar 14 em `x`.
 
 Operadores do mesmo nível são feitos **da esquerda para a direita**: `10 - 4 - 3 = 3` e `10 / 3 * 3 = 9` (primeiro `10 / 3 = 3`, depois `3 * 3`).
 
@@ -151,7 +171,7 @@ Saída real de `precedencia.c`:
 A média sem parênteses também mostra isso: `n1 + n2 + n3 / 3` divide **só o n3** e deu 15.17 em vez de 6.83.
 
 ### Relacionais e lógicos
-Em C não existe um tipo "verdadeiro/falso" nesses exemplos: uma comparação **devolve 1 se for verdadeira e 0 se for falsa**.
+Em C, o resultado de uma comparação é um número: **1 para verdadeiro e 0 para falso**.
 
 | Relacional | Significado | | Lógico | Significado |
 |-----------|-------------|---|--------|-------------|
@@ -166,8 +186,24 @@ a == b = 0        (a < b) || (b > c) = 1
 a != b = 1        !(a > b)           = 0
 ```
 
+### Armadilhas e curto-circuito
+- **`=` no lugar de `==`:** `if (idade = 18)` não compara, **atribui** 18 a `idade`. Como 18 é diferente de zero, a condição é sempre verdadeira. O compilador aceita, e o programa se comporta de forma estranha. O certo é `if (idade == 18)`.
+- **Comparar reais com `==`:** `float` e `double` são aproximações, então `0.1 + 0.2 == 0.3` deu **0** (falso) no teste. O certo é comparar com uma tolerância: `fabs(a - 0.3) < 0.0001`.
+- **Curto-circuito:** no `&&`, se a primeira condição é falsa, a segunda nem é avaliada. No `||`, se a primeira é verdadeira, a segunda é ignorada. Isso protege contas perigosas: com `x = 0`, a expressão `x != 0 && y / x > 1` deu 0 **sem fazer a divisão por zero**.
+
 ### Rastreamento passo a passo
-Expressão: **`a + b * c > 10 && !(a == b) || c % 2`**, com `a = 5`, `b = 3`, `c = 2`.
+**Exemplo da Aula 07:** `int resultado = 2 + 3 * 4 > 10 && !(5 == 5 - 1);`
+
+| Passo | Expressão | Regra aplicada |
+|-------|-----------|----------------|
+| 1 | `2 + 12 > 10 && !(5 == 4)` | Multiplicação e subtração primeiro |
+| 2 | `14 > 10 && !(0)` | Adição, depois a comparação de igualdade |
+| 3 | `1 && 1` | Relacional e negação |
+| 4 | `1` | E lógico por último |
+
+O programa `precedencia.c` confirmou: `2 + 3 * 4 > 10 && !(5 == 5 - 1) = 1`.
+
+**Exemplo próprio, com `||` também:** `a + b * c > 10 && !(a == b) || c % 2`, com `a = 5`, `b = 3`, `c = 2`.
 
 | Passo | O que é resolvido | Por quê | Expressão depois do passo |
 |-------|-------------------|---------|---------------------------|
@@ -180,7 +216,7 @@ Expressão: **`a + b * c > 10 && !(a == b) || c % 2`**, com `a = 5`, `b = 3`, `c
 | 7 | `1 && 1` = **1** | `&&` antes de `\|\|` | `1 \|\| 0` |
 | 8 | `1 \|\| 0` = **1** | Último operador | **1** |
 
-O programa confirmou o resultado: `a + b * c > 10 && !(a == b) || c % 2 = 1`.
+O programa também confirmou este resultado: `a + b * c > 10 && !(a == b) || c % 2 = 1`.
 
 Ao compilar essa linha, o `gcc -Wall` mostrou o aviso *"suggest parentheses around '&&' within '||'"*. O resultado estava certo, mas o compilador recomenda parênteses porque misturar `&&` e `||` confunde quem lê. No código final escrevi `((a + b * c > 10) && !(a == b)) || (c % 2)`, que dá o mesmo valor e é mais claro.
 

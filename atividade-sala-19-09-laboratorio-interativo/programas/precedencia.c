@@ -25,5 +25,14 @@ int main(void) {
        (o gcc avisa quando && e || aparecem juntos sem parenteses). */
     printf("\na + b * c > 10 && !(a == b) || c %% 2 = %d\n",
            ((a + b * c > 10) && !(a == b)) || (c % 2));
+
+    /* Expressao rastreada na Aula 07 */
+    printf("2 + 3 * 4 > 10 && !(5 == 5 - 1) = %d\n", 2 + 3 * 4 > 10 && !(5 == 5 - 1));
+
+    /* Curto-circuito: com x = 0, a divisao y / x nunca e executada */
+    {
+        int x = 0, y = 10;
+        printf("x != 0 && y / x > 1 = %d (sem divisao por zero)\n", x != 0 && y / x > 1);
+    }
     return 0;
 }

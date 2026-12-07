@@ -8,6 +8,7 @@ int main(void) {
     double pi     = 3.141592653589793; /* real com ~15 digitos de precisao  */
     char   letra  = 'A';         /* um unico caractere (guardado como numero) */
     int    truncado;
+    float  resultado;
 
     printf("int    idade  = %d\n", idade);
     printf("float  altura = %.2f\n", altura);
@@ -26,5 +27,9 @@ int main(void) {
     printf("7.0 / 2       = %.2f\n", 7.0 / 2);
     printf("(float) 7 / 2 = %.2f\n", (float) 7 / 2);
     printf("(float)(7 / 2)= %.2f\n", (float)(7 / 2));
+
+    /* Guardar em float NAO resolve: a divisao ja foi inteira */
+    resultado = 7 / 2;
+    printf("float resultado = 7 / 2 -> %.1f\n", resultado);
     return 0;
 }
