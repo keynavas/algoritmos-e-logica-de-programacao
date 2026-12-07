@@ -1,20 +1,82 @@
 /*
- * ============================================================
- *  CIFRA EM DUAS CAMADAS: César + Sequência Numérica
- * ============================================================
- *  Aluno:
- *    - Yuri Navas Moreira - RGM 471063131
+ * ======================================================================
+ *  ATIVIDADE 2 - CRIPTOGRAFIA SIMPLES
+ *               (CIFRA DE CESAR + SEQUENCIA NUMERICA)
+ * ======================================================================
+ *  Aluno : Yuri Navas Moreira - RGM 471063131
+ *  GitHub: https://github.com/keynavas/algoritmos-e-logica-de-programacao/tree/main/atividade-02-cifra-cesar-sequencia
  *
- *  Camada 1 (César):     c1[i] = (p[i] + SHIFT) mod 26
- *  Camada 2 (Sequência): c[i]  = (c1[i] + seq[i]) mod 26
- *  => deslocamento total por posição: SHIFT + seq[i]
+ *  Compilar: gcc -Wall -o cifra atividade2_cifra_cesar_sequencia.c
+ *  Executar: ./cifra        (no Windows: cifra.exe)
  *
- *  Sequências: PA, PG, Fibonacci e Números Primos.
- *  Cada execução é registrada no arquivo "log_cifra.txt".
+ * ----------------------------------------------------------------------
+ *  COMO USAR
+ * ----------------------------------------------------------------------
+ *  Menu: 1 Cifrar | 2 Decifrar | 3 Comparar sequencias | 4 Forca bruta
+ *        0 Sair
+ *  - Palavra: 1 a 15 letras A-Z, sem acentos/numeros/simbolos
+ *    (convertida para maiusculas; entrada invalida e pedida de novo).
+ *  - SHIFT: inteiro de 0 a 25.
+ *  - Sequencia: menu 1 PA | 2 PG | 3 Fibonacci | 4 Primos
+ *    (PA e PG pedem tambem o primeiro termo a1 e a razao).
  *
- *  Compilar: gcc -Wall -o cifra cifra.c
- *  Executar: ./cifra
- * ============================================================
+ * ----------------------------------------------------------------------
+ *  LOGICA DAS DUAS CAMADAS
+ * ----------------------------------------------------------------------
+ *  Camada 1 (Cesar, deslocamento fixo):  c1[i] = (p[i] + SHIFT) mod 26
+ *  Camada 2 (sequencia, por posicao):    c[i]  = (c1[i] + seq[i]) mod 26
+ *  => cada letra anda SHIFT + seq[i] casas; o mod 26 "da a volta"
+ *     no alfabeto (Z + 1 = A). Decifrar faz o caminho inverso
+ *     (subtrai seq[i], depois SHIFT); mod26() trata negativos.
+ *
+ *  PA: a1, a1+r, a1+2r...   PG: a1, a1*q, a1*q^2... (mod 26, sem overflow)
+ *  Fibonacci: 1,1,2,3,5,8...   Primos: 2,3,5,7,11...
+ *
+ * ----------------------------------------------------------------------
+ *  EXEMPLOS DE EXECUCAO
+ * ----------------------------------------------------------------------
+ *  Cifrar CASA, SHIFT=3, Fibonacci:
+ *    Pos Letra Seq Desloc Result
+ *     0    C    1     4     G
+ *     1    A    1     4     E
+ *     2    S    2     5     X
+ *     3    A    3     6     G         CASA -> GEXG
+ *  (As duas letras A viraram E e G: na Cesar pura seriam iguais.)
+ *  Decifrar GEXG com os mesmos parametros -> CASA
+ *  Cifrar PROGRAMACAO, SHIFT=7, PA(a1=2, r=4) -> YEFBQDTLRTL
+ *
+ * ----------------------------------------------------------------------
+ *  ARQUIVO DE LOG (log_cifra.txt, uma linha por execucao)
+ * ----------------------------------------------------------------------
+ *  [06/12/2026 21:55:05] OPERACAO=CIFRAR | ENTRADA=CASA | SAIDA=GEXG |
+ *  SHIFT=3 | SEQUENCIA=Fibonacci | LETRAS=4
+ *  Guarda: data/hora, operacao, palavra, palavra codificada, SHIFT,
+ *  tipo de sequencia (com a1 e razao quando houver) e qtd. de letras.
+ *
+ * ----------------------------------------------------------------------
+ *  ANALISE: QUAL SEQUENCIA GERA A CRIPTOGRAFIA MAIS FORTE?
+ * ----------------------------------------------------------------------
+ *  Mesma palavra (AMOR), SHIFT=5 (opcao 3 do menu):
+ *    PA (a1=3, r=5) -> IZGO   chaves: 26 x 26 x 26 = 17.576
+ *    PG (a1=3, q=5) -> IGQH   ate 17.576, mas muitas sao fracas
+ *    Fibonacci      -> GSVZ   chaves: 26 (so o SHIFT e secreto)
+ *    Primos         -> HUYD   chaves: 26 (so o SHIFT e secreto)
+ *
+ *  1) Fibonacci e Primos sao sequencias publicas e fixas: quem conhece
+ *     o algoritmo so precisa testar 26 SHIFTs, igual a Cesar simples.
+ *     A opcao 4 demonstra: testa 2 x 26 = 52 combinacoes e filtra as
+ *     candidatas com muitas vogais. Elas escondem a frequencia das
+ *     letras, mas nao aumentam o numero de chaves.
+ *  2) A PA e a mais forte: SHIFT, a1 e r sao secretos (17.576 chaves).
+ *     Mesmo assim um computador testa todas em milissegundos.
+ *  3) A PG tem pontos fracos: como 26 = 2 x 13, razao par ou multipla
+ *     de 13 faz os termos cairem em ciclos curtos ou zerarem
+ *     (q=13, a1=2 -> 2, 0, 0, 0...), e ai so sobra a Cesar.
+ *     So razoes impares e diferentes de 13 aproveitam a sequencia.
+ *  CONCLUSAO: PA > PG (boa razao) > Fibonacci = Primos. Nenhuma e
+ *  segura de verdade: o espaco de chaves e minusculo, por isso a
+ *  criptografia moderna (ex.: AES) usa chaves de 128 bits ou mais.
+ * ======================================================================
  */
 
 #include <stdio.h>

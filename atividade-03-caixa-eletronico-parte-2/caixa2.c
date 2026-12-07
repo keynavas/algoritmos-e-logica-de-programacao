@@ -1,26 +1,101 @@
 /*
- * ============================================================
+ * ======================================================================
  *  ATIVIDADE 3 - CAIXA ELETRONICO (ATM) - PARTE 2
- * ============================================================
- *  Aluno:
- *    - Yuri Navas Moreira - RGM 471063131
+ * ======================================================================
+ *  Aluno : Yuri Navas Moreira - RGM 471063131
+ *  GitHub: https://github.com/keynavas/algoritmos-e-logica-de-programacao/tree/main/atividade-03-caixa-eletronico-parte-2
+ *
+ *  Compilar: gcc -Wall -o caixa2 atividade3_caixa_eletronico_parte2.c
+ *  Executar: ./caixa2       (no Windows: caixa2.exe)
  *
  *  Continuacao da Atividade 1, agora com:
- *    - menu em laco (do-while + switch/case);
- *    - saldo da CONTA separado do ESTOQUE de notas do caixa;
- *    - funcoes com prototipos e passagem por referencia (ponteiros);
- *    - historico de saques em struct, gravado e lido de arquivo;
- *    - historico ordenado com Bubble Sort;
- *    - total sacado calculado com recursividade.
+ *   - menu em laco (do-while + switch/case) e tratamento de opcao invalida;
+ *   - saldo da CONTA separado do ESTOQUE de notas do caixa;
+ *   - funcoes com prototipos e passagem por referencia (ponteiros);
+ *   - historico de saques em struct, gravado e lido de arquivo texto;
+ *   - historico ordenado com Bubble Sort (maior -> menor valor);
+ *   - recursividade: distribuicao de notas e total sacado.
  *
- *  Arquivos de dados (criados automaticamente na 1a execucao):
- *    conta.txt     -> saldo da conta
- *    notas.txt     -> quantidade de cada nota no caixa
- *    historico.txt -> todos os saques realizados
+ *  Arquivos (criados na 1a execucao; apague-os para recomecar):
+ *   conta.txt     saldo da conta                    (inicial R$ 1000)
+ *   notas.txt     "nota quantidade" de cada nota    (inicial 10 de cada)
+ *   historico.txt numero valor n100 n50 n20 n10 n5 data
  *
- *  Compilar: gcc -Wall -o caixa2 caixa2.c
- *  Executar: ./caixa2
- * ============================================================
+ * ----------------------------------------------------------------------
+ *  PSEUDOCODIGO
+ * ----------------------------------------------------------------------
+ *  TIPO Saque = REGISTRO numero, valor, notas[5] : INTEIRO; data FIM
+ *  CONST VALOR_NOTA[5] = {100, 50, 20, 10, 5}
+ *
+ *  INICIO
+ *    carregar_dados(&saldo, estoque, historico, &total)  // le arquivos
+ *    REPITA
+ *      ESCREVA menu: 1 Saldo | 2 Saque | 3 Historico | 0 Sair
+ *      LEIA opcao
+ *      ESCOLHA opcao
+ *        CASO 1: consultar_saldo(saldo, estoque)
+ *        CASO 2: realizar_saque(&saldo, estoque, historico, &total)
+ *        CASO 3: mostrar_historico(historico, total)
+ *        CASO 0: ESCREVA "Obrigado"
+ *        SENAO : ESCREVA "Opcao invalida"
+ *      FIMESCOLHA
+ *    ATE opcao = 0
+ *  FIM
+ *
+ *  PROCEDIMENTO realizar_saque(*saldo, estoque[], historico[], *total)
+ *    LEIA valor
+ *    SE valor <= 0        ENTAO ESCREVA "Erro: maior que zero";  RETORNE
+ *    SE valor MOD 5 <> 0  ENTAO ESCREVA "Erro: multiplo de 5";   RETORNE
+ *    SE valor > *saldo    ENTAO ESCREVA "Erro: saldo insuf.";    RETORNE
+ *    SE NAO distribuir_notas(valor, 0, estoque, notas)
+ *                         ENTAO ESCREVA "Erro: caixa sem notas"; RETORNE
+ *    PARA i DE 0 ATE 4: ESCREVA notas[i]; estoque[i] -= notas[i]
+ *    *saldo <- *saldo - valor
+ *    historico[*total] <- novo Saque;  *total <- *total + 1
+ *    grava conta.txt, notas.txt e historico.txt
+ *
+ *  FUNCAO distribuir_notas(valor, i, estoque[], notas[])   // recursiva
+ *    SE valor = 0 ENTAO zera notas[i..4]; RETORNE VERDADEIRO
+ *    SE i = 5     ENTAO RETORNE FALSO
+ *    qtd <- MINIMO(valor DIV VALOR_NOTA[i], estoque[i])
+ *    ENQUANTO qtd >= 0:
+ *      notas[i] <- qtd
+ *      SE distribuir_notas(valor - qtd*VALOR_NOTA[i], i+1, ...) RETORNE V
+ *      qtd <- qtd - 1
+ *    RETORNE FALSO
+ *  (Sem notas de 50, um saque de 60 sai como 3 x 20.)
+ *
+ *  PROCEDIMENTO mostrar_historico: copia o vetor, ordena a copia com
+ *    Bubble Sort (maior -> menor), mostra e soma com total_sacado().
+ *  FUNCAO total_sacado(h[], n)                              // recursiva
+ *    SE n = 0 RETORNE 0 SENAO RETORNE h[n-1].valor + total_sacado(h, n-1)
+ *
+ * ----------------------------------------------------------------------
+ *  TESTES REALIZADOS (em sequencia, saldo R$ 1000 e 10 notas de cada)
+ * ----------------------------------------------------------------------
+ *  Entrada          | Saldo | Resultado obtido                     | OK
+ *  -----------------+-------+--------------------------------------+---
+ *  1 (saldo)        | 1000  | Saldo 1000; caixa com R$ 1850        | sim
+ *  saque 50         | 1000  | 1x50 - novo saldo 950                | sim
+ *  saque 95         |  950  | 1x50 2x20 1x5 - novo saldo 855       | sim
+ *  saque 123        |  855  | Erro: deve ser multiplo de 5         | sim
+ *  saque 1005       |  855  | Erro: saldo insuficiente (R$ 855)    | sim
+ *  saque 285        |  855  | 2x100 1x50 1x20 1x10 1x5 - saldo 570 | sim
+ *  saque 0 e -10    |  570  | Erro: deve ser maior que zero        | sim
+ *  saque "abc"      |  570  | Erro: digite apenas numeros inteiros | sim
+ *  opcoes 9 e "x"   |   -   | Opcao invalida, volta ao menu        | sim
+ *  3 (historico)    |   -   | 285, 95, 50 (ordenado); total R$ 430 | sim
+ *  reabrir, opcao 1 |   -   | Saldo 570 mantido (arquivo)          | sim
+ *  sem 50/10, 60    |   -   | 3 x 20                               | sim
+ *  sem 50/10, 70    |   -   | Erro: caixa sem notas suficientes    | sim
+ *
+ *  Saida real da opcao 3:
+ *    N. | Data             | Valor   | Notas
+ *     3 | 06/12/2026 22:02 | R$  285 | 2x100 1x50 1x20 1x10 1x5
+ *     2 | 06/12/2026 22:02 | R$   95 | 1x50 2x20 1x5
+ *     1 | 06/12/2026 22:02 | R$   50 | 1x50
+ *    Quantidade de saques: 3      Total sacado: R$ 430
+ * ======================================================================
  */
 
 #include <stdio.h>

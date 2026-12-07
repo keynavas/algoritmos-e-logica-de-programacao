@@ -1,20 +1,83 @@
 /*
- * ============================================================
+ * ======================================================================
  *  ATIVIDADE 1 - CAIXA ELETRONICO (ATM SIMPLIFICADO)
- * ============================================================
- *  Aluno:
- *    - Yuri Navas Moreira - RGM 471063131
+ * ======================================================================
+ *  Aluno : Yuri Navas Moreira - RGM 471063131
+ *  GitHub: https://github.com/keynavas/algoritmos-e-logica-de-programacao/tree/main/atividade-01-caixa-eletronico
  *
- *  O programa simula um caixa eletronico com notas de
- *  R$ 100, 50, 20, 10 e 5. Para cada saque ele:
- *    1. valida o valor (positivo, multiplo de 5, ate o saldo);
- *    2. calcula a menor quantidade de notas usando
- *       divisao inteira (/) e resto (%);
- *    3. mostra as notas entregues e atualiza o saldo.
+ *  Compilar: gcc -Wall -o caixa atividade1_caixa_eletronico.c
+ *  Executar: ./caixa        (no Windows: caixa.exe)
  *
- *  Compilar: gcc -Wall -o caixa caixa.c
- *  Executar: ./caixa
- * ============================================================
+ *  O programa simula um caixa com notas de R$ 100, 50, 20, 10 e 5.
+ *  Saldo inicial da conta: R$ 1000. Aceita varios saques seguidos.
+ *
+ * ----------------------------------------------------------------------
+ *  PASSO 1 - PSEUDOCODIGO
+ * ----------------------------------------------------------------------
+ *  ALGORITMO CaixaEletronico
+ *  VAR saldo, saque, resto, n100, n50, n20, n10, n5 : INTEIRO
+ *      continuar : CARACTERE
+ *  INICIO
+ *      saldo <- 1000
+ *      continuar <- 'S'
+ *      ENQUANTO continuar = 'S' FACA
+ *          ESCREVA "Saldo atual: ", saldo
+ *          ESCREVA "Digite o valor do saque: "
+ *          LEIA saque
+ *          SE saque <= 0 ENTAO
+ *              ESCREVA "Erro: o valor deve ser maior que zero"
+ *          SENAO SE saque MOD 5 <> 0 ENTAO
+ *              ESCREVA "Erro: o valor deve ser multiplo de 5"
+ *          SENAO SE saque > saldo ENTAO
+ *              ESCREVA "Erro: saldo insuficiente"
+ *          SENAO
+ *              resto <- saque
+ *              n100 <- resto DIV 100    resto <- resto MOD 100
+ *              n50  <- resto DIV 50     resto <- resto MOD 50
+ *              n20  <- resto DIV 20     resto <- resto MOD 20
+ *              n10  <- resto DIV 10     resto <- resto MOD 10
+ *              n5   <- resto DIV 5
+ *              ESCREVA as quantidades de cada nota
+ *              saldo <- saldo - saque
+ *              ESCREVA "Novo saldo: ", saldo
+ *          FIMSE
+ *          ESCREVA "Deseja fazer outro saque? (S/N)"
+ *          LEIA continuar
+ *      FIMENQUANTO
+ *  FIMALGORITMO
+ *
+ * ----------------------------------------------------------------------
+ *  PASSO 2 - VARIAVEIS
+ * ----------------------------------------------------------------------
+ *  saldo      int   dinheiro disponivel na conta (comeca em 1000)
+ *  saque      int   valor que o usuario quer sacar
+ *  resto      int   quanto ainda falta distribuir em notas
+ *  n100..n5   int   quantidade de cada nota entregue
+ *  continuar  char  resposta S/N que controla a repeticao
+ *  (Tudo inteiro: o caixa so trabalha com notas, sem centavos.)
+ *
+ * ----------------------------------------------------------------------
+ *  EXEMPLO DO ENUNCIADO: R$ 285 (DIV e MOD)
+ * ----------------------------------------------------------------------
+ *  285 / 100 = 2  sobra 85 | 85 / 50 = 1  sobra 35 | 35 / 20 = 1  sobra 15
+ *  15 / 10 = 1  sobra 5    | 5 / 5 = 1    sobra 0
+ *  Resultado: 2x100 + 1x50 + 1x20 + 1x10 + 1x5 = 285
+ *
+ * ----------------------------------------------------------------------
+ *  TESTES REALIZADOS (em sequencia, saldo inicial R$ 1000)
+ * ----------------------------------------------------------------------
+ *  Entrada | Saldo antes | Resultado obtido                        | OK
+ *  --------+-------------+-----------------------------------------+---
+ *    50    |    1000     | 1 x R$50 - novo saldo 950               | sim
+ *    95    |     950     | 1 x 50, 2 x 20, 1 x 5 - novo saldo 855  | sim
+ *   123    |     855     | Erro: valor deve ser multiplo de 5      | sim
+ *  1005    |     855     | Erro: saldo insuficiente (R$ 855)       | sim
+ *   285    |     855     | 2x100 1x50 1x20 1x10 1x5 - saldo 570    | sim
+ *     0    |     570     | Erro: valor deve ser maior que zero     | sim
+ *   -10    |     570     | Erro: valor deve ser maior que zero     | sim
+ *  Obs.: 1005 tambem e recusado com saldo cheio (1000): e multiplo
+ *  de 5, mas passa do saldo.
+ * ======================================================================
  */
 
 #include <stdio.h>
