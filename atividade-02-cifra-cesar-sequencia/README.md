@@ -7,7 +7,7 @@
 | Nome Completo 2 | 000000 |
 | Nome Completo 3 | 000000 |
 
-Repositório: `https://github.com/SEU-USUARIO/cifra-duas-camadas`
+Repositório: https://github.com/keynavas/algoritmos-e-logica-de-programacao/tree/main/atividade-02-cifra-cesar-sequencia
 
 ---
 
