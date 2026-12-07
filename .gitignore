@@ -2,3 +2,6 @@ cifra
 *.exe
 *.o
 log_cifra.txt
+conta.txt
+notas.txt
+historico.txt
